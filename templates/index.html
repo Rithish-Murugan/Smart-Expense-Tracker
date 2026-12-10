@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Expense Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--soft:#f0f4f3;--ink:#13241f;--muted:#5d6f69;--line:#dfe7e4;--brand:#0f6b57;--on:#fff;--green:#15805f;--red:#c24e3a;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1715;--card:#17211f;--soft:#1e2a27;--ink:#e8f1ee;--muted:#9db0aa;--line:#2b3a36;--brand:#4cc2a2;--on:#08201a;--green:#55c99f;--red:#f08a75;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;padding:28px 32px 56px 256px;background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin-top:0}h1{margin-bottom:2px;font-size:28px;letter-spacing:-.02em}h2{margin-bottom:4px;font-size:18px}h3{font-size:15px}
+.page{max-width:1200px;margin:auto}
+.side-nav{position:fixed;inset:0 auto 0 0;width:224px;display:flex;flex-direction:column;gap:4px;padding:24px 14px;background:var(--card);border-right:1px solid var(--line);z-index:5}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:24px;font-weight:800;line-height:1.2}
+.brand-mark{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--brand);color:var(--on);font-size:21px}
+.side-nav a{padding:11px 12px;border-radius:10px;color:var(--muted);font-weight:600;text-decoration:none;white-space:nowrap}
+.side-nav a:hover,.side-nav a.active{background:var(--soft);color:var(--brand)}
+.nav-note{margin-top:auto;color:var(--muted);font-size:12px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.topbar p,.section-heading p,.panel-subtitle,.summary-note,.saved-value,.budget-caption{color:var(--muted);font-size:13px}
+.summary-grid,.overview-grid,.forms-grid,.budget-grid,.field-grid,.bill-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.summary-grid{grid-template-columns:1.4fr 1fr 1fr}.summary-card:last-child{order:-1;background:var(--brand);color:var(--on)}.summary-card:last-child *{color:inherit}.summary-card:last-child .summary-value{font-size:38px}
+.overview-grid{grid-template-columns:1.7fr 1fr}.summary-grid,.overview-grid,.forms-grid{margin-bottom:16px}
+.summary-card,.panel,.form-card{padding:22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.summary-label{display:flex;align-items:center;gap:8px;font-weight:600}.summary-dot,.legend-box{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot-income,.bar.income,.legend-box.income{background:var(--green)}.dot-expense,.bar.expense,.legend-box.expense{background:var(--red)}.dot-balance{background:var(--on)}
+.summary-value,.budget-number{font-size:28px;font-weight:800;margin:4px 0}.small-tag{display:none}
+.panel-heading,.section-heading{margin-bottom:14px}.chart-content{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:center}
+.bar-chart{display:flex;height:180px;gap:10px;border-bottom:1px solid var(--line)}.bar-group{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:4px;height:100%}.bar{width:16px;border-radius:5px 5px 0 0}
+.month-row{display:flex;gap:10px;font-size:12px;color:var(--muted)}.month-row span{flex:1;text-align:center}
+.chart-legend{display:flex;gap:16px;margin-top:10px;font-size:13px}.legend-box{margin-right:6px}
+.donut-chart{display:grid;place-items:center;width:140px;height:140px;margin:auto;border-radius:50%;background:conic-gradient(var(--green) 0 var(--income-share),var(--red) 0)}
+.donut-hole{display:grid;place-content:center;text-align:center;width:106px;height:106px;border-radius:50%;background:var(--card);font-size:13px}
+.progress-track{height:12px;border-radius:20px;background:var(--soft);overflow:hidden}.progress-fill{height:100%;background:var(--brand)}
+.budget-foot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+.section-panel{margin:16px 0;scroll-margin-top:90px}.budget-card{padding:18px;background:var(--soft);border-radius:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:600;color:var(--muted)}
+input,select{width:100%;padding:11px 12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button{padding:11px 18px;font:inherit;font-weight:800;border:0;border-radius:10px;background:var(--brand);color:var(--on);cursor:pointer}button:hover{filter:brightness(1.1)}
+.income button{background:var(--green)}.expense button{background:var(--red)}.submit-row{margin-top:14px}
+.inline-form,.search-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.inline-form .field,.search-form .field{flex:1 1 160px}a{color:var(--brand)}
+.bill-form button{justify-self:start}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;min-width:680px;border-collapse:collapse}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}th{background:var(--soft);color:var(--muted);font-size:13px}tbody tr:hover{background:var(--soft)}
+.action-cell form{display:inline-block}.action-cell button{padding:7px 11px;font-size:13px}#transactions .action-cell>form button{background:transparent;color:var(--red);border:1px solid var(--red)}
+summary{cursor:pointer;color:var(--brand);font-weight:600;margin-bottom:6px}.edit-form{display:grid!important;gap:6px;min-width:220px;margin-bottom:8px}
+.status-pill{padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800;border:1px solid}.status-paid{color:var(--green)}.status-unpaid{color:var(--red)}
+.alert-box,.bill-alerts{padding:12px 16px;border-left:4px solid var(--red);background:var(--soft);border-radius:8px}.bill-alerts{list-style:none}
+.empty-state{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:900px){body{padding:84px 14px 32px}.side-nav{inset:0 0 auto;width:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px;border:0;border-bottom:1px solid var(--line)}.brand{margin:0}.brand span+span,.nav-note{display:none}.overview-grid,.summary-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.forms-grid,.budget-grid,.field-grid,.bill-form,.chart-content{grid-template-columns:1fr}.summary-card,.panel,.form-card{padding:16px}}
+</style>
+</head>
+
+<body>
+    <nav class="side-nav">
+        <div class="brand">
+            <span class="brand-mark">₹</span>
+            <span>Expense<br>Tracker</span>
+        </div>
+        <a class="active" href="#dashboard">▦ &nbsp; Dashboard</a>
+        <a href="#transactions">☷ &nbsp; Transactions</a>
+        <a href="#budgets">◷ &nbsp; Budgets</a>
+        <a href="#savings">💰 &nbsp; Savings</a>
+        <a href="#bills">▣ &nbsp; Bill reminders</a>
+        <div class="nav-note">Smart money<br>management</div>
+    </nav>
+
+    <main class="page">
+        <header class="topbar" id="dashboard">
+            <div>
+                <h1>Smart Expense Tracker</h1>
+                <p>Your personal finance overview</p>
+            </div>
+            <button type="button" id="theme">Dark mode</button>
+        </header>
+
+        <section class="summary-grid" aria-label="Account totals">
+            <article class="summary-card">
+                <div class="summary-label">
+                    <span class="summary-dot dot-income"></span>
+                    Total income
+                </div>
+                <div class="summary-value">₹{{ "%.2f"|format(total_income) }}</div>
+                <div class="summary-note">All recorded income</div>
+            </article>
+
+            <article class="summary-card">
+                <div class="summary-label">
+                    <span class="summary-dot dot-expense"></span>
+                    Total expenses
+                </div>
+                <div class="summary-value">₹{{ "%.2f"|format(total_expenses) }}</div>
+                <div class="summary-note">All recorded expenses</div>
+            </article>
+
+            <article class="summary-card">
+                <div class="summary-label">
+                    <span class="summary-dot dot-balance"></span>
+                    Current balance
+                </div>
+                <div class="summary-value">₹{{ "%.2f"|format(balance) }}</div>
+                <div class="summary-note">Income after expenses</div>
+            </article>
+        </section>
+
+        {% set chart_total = total_income + total_expenses %}
+        {% if chart_total > 0 %}
+            {% set income_share = (total_income / chart_total * 100)|round(1) %}
+        {% else %}
+            {% set income_share = 0 %}
+        {% endif %}
+        {% if monthly_budget > 0 %}
+            {% set budget_share = (monthly_expenses / monthly_budget * 100)|round(1) %}
+        {% else %}
+            {% set budget_share = 0 %}
+        {% endif %}
+
+        <section class="overview-grid" aria-label="Financial overview">
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Income and expense overview</h2>
+                        <p class="panel-subtitle">Last six months</p>
+                    </div>
+                    <span class="small-tag">Overview</span>
+                </div>
+
+                <div class="chart-content">
+                    <div>
+                        <div class="bar-chart" role="img" aria-label="Income and expenses for the last six months">
+{% for m in chart_months %}<div class="bar-group">
+<span class="bar income" style="height: {{ m.income / chart_max * 100 }}%" title="Income ₹{{ '%.2f'|format(m.income) }}"></span>
+<span class="bar expense" style="height: {{ m.expense / chart_max * 100 }}%" title="Expenses ₹{{ '%.2f'|format(m.expense) }}"></span>
+</div>{% endfor %}
+</div>
+<div class="month-row">{% for m in chart_months %}<span>{{ m.label }}</span>{% endfor %}</div>
+<div class="chart-legend">
+                            <span><i class="legend-box income"></i>Income</span>
+                            <span><i class="legend-box expense"></i>Expenses</span>
+                        </div>
+                    </div>
+
+                    <div class="donut-chart" style="--income-share: {{ income_share }}%">
+                        <div class="donut-hole">
+                            <strong>₹{{ "%.0f"|format(balance) }}</strong>
+                            <span>Balance</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Monthly budget</h2>
+                        <p class="panel-subtitle">Spending progress this month</p>
+                    </div>
+                    <span class="small-tag">This month</span>
+                </div>
+
+                <p class="budget-number">₹{{ "%.2f"|format(monthly_expenses) }}</p>
+                <p class="budget-caption">
+                    spent of
+                    {% if monthly_budget > 0 %}
+                        ₹{{ "%.2f"|format(monthly_budget) }}
+                    {% else %}
+                        no budget set
+                    {% endif %}
+                </p>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width: {{ budget_share if budget_share < 100 else 100 }}%">
+                    </div>
+                </div>
+
+                <div class="budget-foot">
+                    <span>
+                        {% if monthly_budget > 0 %}
+                            {{ "%.1f"|format(budget_share) }}% used
+                        {% else %}
+                            Set a budget to track progress
+                        {% endif %}
+                    </span>
+                    <span>
+                        {% if monthly_budget > 0 %}
+                            Budget ₹{{ "%.2f"|format(monthly_budget) }}
+                        {% endif %}
+                    </span>
+                </div>
+            </article>
+        </section>
+
+        <section class="forms-grid" aria-label="Add transactions">
+            <article class="form-card income">
+                <h2>Add income</h2>
+                <form method="post">
+                    <input type="hidden" name="type" value="Income">
+                    <div class="field">
+                        <label for="income-amount">Amount (₹)</label>
+                        <input id="income-amount" type="number" name="amount"
+                               min="0.01" step="0.01" required>
+                    </div>
+                    <div class="submit-row">
+                        <button type="submit">Add income</button>
+                    </div>
+                </form>
+            </article>
+
+            <article class="form-card expense">
+                <h2>Add expense</h2>
+                <form method="post">
+                    <input type="hidden" name="type" value="Expense">
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="expense-amount">Amount (₹)</label>
+                            <input id="expense-amount" type="number" name="amount"
+                                   min="0.01" step="0.01" required>
+                        </div>
+                        <div class="field">
+                            <label for="expense-category">Category</label>
+                            <input id="expense-category" type="text" name="category" required>
+                        </div>
+                        <div class="field full">
+                            <label for="expense-description">Description</label>
+                            <input id="expense-description" type="text" name="description">
+                        </div>
+                    </div>
+                    <div class="submit-row">
+                        <button type="submit">Add expense</button>
+                    </div>
+                </form>
+            </article>
+        </section>
+
+        <section class="panel section-panel" id="budgets">
+            <div class="section-heading">
+                <div>
+                    <h2>Budget limits</h2>
+                    <p>Set spending limits and keep track of your progress.</p>
+                </div>
+            </div>
+
+            <div class="budget-grid">
+                <article class="budget-card">
+                    <h3>Monthly budget</h3>
+                    <p class="saved-value">
+                        Saved monthly budget:
+                        {% if monthly_budget > 0 %}
+                            <strong>₹{{ "%.2f"|format(monthly_budget) }}</strong>
+                        {% else %}
+                            <strong>Not set</strong>
+                        {% endif %}
+                    </p>
+                    <form class="inline-form" method="post"
+                          action="{{ url_for('save_monthly_budget') }}">
+                        <div class="field">
+                            <label for="monthly-budget">Monthly budget (₹)</label>
+                            <input id="monthly-budget" type="number" name="amount"
+                                   min="0.01" step="0.01"
+                                   value="{{ monthly_budget if monthly_budget > 0 else '' }}"
+                                   required>
+                        </div>
+                        <button type="submit">Save budget</button>
+                    </form>
+                    <p>Expenses this month: <strong>₹{{ "%.2f"|format(monthly_expenses) }}</strong></p>
+                    {% if monthly_alert %}
+                        <p class="alert-box">
+                            Budget alert: You have reached or exceeded your monthly budget.
+                        </p>
+                    {% endif %}
+                </article>
+
+                <article class="budget-card">
+                    <h3>Daily expense limit</h3>
+                    <p class="saved-value">
+                        Saved daily limit:
+                        {% if daily_limit > 0 %}
+                            <strong>₹{{ "%.2f"|format(daily_limit) }}</strong>
+                        {% else %}
+                            <strong>Not set</strong>
+                        {% endif %}
+                    </p>
+                    <form class="inline-form" method="post"
+                          action="{{ url_for('save_daily_limit') }}">
+                        <div class="field">
+                            <label for="daily-limit">Daily limit (₹)</label>
+                            <input id="daily-limit" type="number" name="amount"
+                                   min="0.01" step="0.01"
+                                   value="{{ daily_limit if daily_limit > 0 else '' }}"
+                                   required>
+                        </div>
+                        <button type="submit">Save limit</button>
+                    </form>
+                    <p>Expenses today: <strong>₹{{ "%.2f"|format(daily_expenses) }}</strong></p>
+                    {% if daily_alert %}
+                        <p class="alert-box">
+                            Daily expense alert: You have reached or exceeded your daily limit.
+                        </p>
+                    {% endif %}
+                </article>
+            </div>
+        </section>
+<section class="panel section-panel" id="savings">
+
+    <div class="section-heading">
+        <div>
+            <h2>💰 Savings Plan</h2>
+            <p>Set your savings goal and track your progress.</p>
+        </div>
+    </div>
+
+    <div class="budget-grid">
+
+        <article class="budget-card">
+            <h3>Set Savings Plan</h3>
+
+            <p class="saved-value">
+                Current Goal:
+                {% if savings.goal > 0 %}
+                    <strong>₹{{ "%.2f"|format(savings.goal) }}</strong>
+                {% else %}
+                    <strong>Not Set</strong>
+                {% endif %}
+            </p>
+
+            <form class="inline-form" method="post" action="{{ url_for('savings') }}">
+
+                <div class="field">
+                    <label for="savings-goal">Savings Goal (₹)</label>
+                    <input
+                        id="savings-goal"
+                        type="number"
+                        name="goal_amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="savings-daily">Daily Saving (₹)</label>
+                    <input
+                        id="savings-daily"
+                        type="number"
+                        name="daily_amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <button type="submit">Save Plan</button>
+
+            </form>
+        </article>
+
+        <article class="budget-card">
+            <h3>Save Money Today</h3>
+
+            <p class="saved-value">
+                Saved So Far:
+                <strong>₹{{ "%.2f"|format(savings.saved) }}</strong>
+            </p>
+
+            <form class="inline-form" method="post" action="{{ url_for('add_saving') }}">
+
+                <div class="field">
+                    <label for="saving-amount">Amount Saved (₹)</label>
+                    <input
+                        id="saving-amount"
+                        type="number"
+                        name="saving_amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <button type="submit">Add Saving</button>
+
+            </form>
+
+            <p>
+                Daily Target:
+                <strong>₹{{ "%.2f"|format(savings.daily) }}</strong>
+            </p>
+        </article>
+
+    </div>
+
+    <div style="margin-top: 14px;">
+
+        <p class="saved-value">
+            Savings Progress:
+            <strong>
+                ₹{{ "%.2f"|format(savings.saved) }}
+                /
+                ₹{{ "%.2f"|format(savings.goal) }}
+            </strong>
+        </p>
+
+        <div class="progress-track">
+            <div
+                class="progress-fill"
+                style="width: {{ savings_percent }}%">
+            </div>
+        </div>
+
+        <div class="budget-foot">
+
+            <span>
+                {{ "%.1f"|format(savings_percent) }}% Completed
+            </span>
+
+            {% if savings.goal > savings.saved %}
+                <span>
+                    Remaining ₹{{ "%.2f"|format(savings.goal - savings.saved) }}
+                </span>
+            {% else %}
+                <span>
+                    Goal Completed 🎉
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+        <section class="panel section-panel" id="transactions">
+            <div class="section-heading">
+                <div>
+                    <h2>Transaction history</h2>
+                    <p>Search, edit, or remove a transaction.</p>
+                </div>
+            </div>
+
+            <form class="search-form" method="get" action="/">
+                <div class="field">
+                    <label for="transaction-search">
+                        Search by type, category, description, or date
+                    </label>
+                    <input id="transaction-search" type="text" name="search"
+                           value="{{ search_keyword }}">
+                </div>
+                <button type="submit">Search</button>
+                {% if search_keyword %}
+                    <a href="{{ url_for('home') }}">Clear search</a>
+                {% endif %}
+            </form>
+
+            {% if transactions %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                                <tr>
+                                    <td>{{ transaction[0] }}</td>
+                                    <td>{{ transaction[1] }}</td>
+                                    <td>₹{{ "%.2f"|format(transaction[2]) }}</td>
+                                    <td>{{ transaction[3] }}</td>
+                                    <td>{{ transaction[4] }}</td>
+                                    <td>{{ transaction[5] }}</td>
+                                    <td class="action-cell">
+                                        <details>
+                                            <summary>Edit</summary>
+                                            <form class="edit-form" method="post"
+                                                  action="{{ url_for('edit_transaction', transaction_id=transaction[0]) }}">
+                                                <input type="hidden" name="search"
+                                                       value="{{ search_keyword }}">
+
+                                                <label for="edit-type-{{ transaction[0] }}">Type</label>
+                                                <select id="edit-type-{{ transaction[0] }}" name="type">
+                                                    <option value="Income"
+                                                        {% if transaction[1] == "Income" %}selected{% endif %}>
+                                                        Income
+                                                    </option>
+                                                    <option value="Expense"
+                                                        {% if transaction[1] == "Expense" %}selected{% endif %}>
+                                                        Expense
+                                                    </option>
+                                                </select>
+
+                                                <label for="edit-amount-{{ transaction[0] }}">Amount</label>
+                                                <input id="edit-amount-{{ transaction[0] }}" type="number"
+                                                       name="amount" value="{{ transaction[2] }}"
+                                                       min="0.01" step="0.01" required>
+
+                                                <label for="edit-category-{{ transaction[0] }}">Category</label>
+                                                <input id="edit-category-{{ transaction[0] }}" type="text"
+                                                       name="category" value="{{ transaction[3] or '' }}">
+
+                                                <label for="edit-description-{{ transaction[0] }}">Description</label>
+                                                <input id="edit-description-{{ transaction[0] }}" type="text"
+                                                       name="description" value="{{ transaction[4] or '' }}">
+
+                                                <button type="submit">Save changes</button>
+                                            </form>
+                                        </details>
+
+                                        <form method="post"
+                                              action="{{ url_for('delete_transaction', transaction_id=transaction[0]) }}"
+                                              onsubmit="return confirm('Delete this transaction?');">
+                                            <input type="hidden" name="search"
+                                                   value="{{ search_keyword }}">
+                                            <button type="submit">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">No matching transactions found.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel section-panel" id="bills">
+            <div class="section-heading">
+                <div>
+                    <h2>Add bill reminder</h2>
+                    <p>Keep upcoming payments in one place.</p>
+                </div>
+            </div>
+
+            <form class="bill-form" method="post"
+                  action="{{ url_for('add_bill_reminder') }}">
+                <div class="field">
+                    <label for="bill-name">Bill name</label>
+                    <input id="bill-name" type="text" name="bill_name" required>
+                </div>
+                <div class="field">
+                    <label for="bill-amount">Amount (₹)</label>
+                    <input id="bill-amount" type="number" name="amount"
+                           min="0.01" step="0.01" required>
+                </div>
+                <div class="field">
+                    <label for="bill-due-date">Due date</label>
+                    <input id="bill-due-date" type="date" name="due_date" required>
+                </div>
+                <div class="field">
+                    <label for="bill-description">Description (optional)</label>
+                    <input id="bill-description" type="text" name="description">
+                </div>
+                <button type="submit">Save bill reminder</button>
+            </form>
+
+            <div class="section-heading" style="margin-top: 24px;">
+                <div>
+                    <h2>Bill payment reminders</h2>
+                    <p>Check due dates and payment status.</p>
+                </div>
+            </div>
+
+            {% if bill_alerts %}
+                <h3>Bill due alerts</h3>
+                <ul class="bill-alerts">
+                    {% for reminder, alert_message in bill_alerts %}
+                        <li>
+                            {{ reminder[1] }} — ₹{{ "%.2f"|format(reminder[2]) }}:
+                            <strong>{{ alert_message }}</strong>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if bill_reminders %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Bill name</th>
+                                <th>Amount</th>
+                                <th>Due date</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reminder in bill_reminders %}
+                                <tr>
+                                    <td>{{ reminder[1] }}</td>
+                                    <td>₹{{ "%.2f"|format(reminder[2]) }}</td>
+                                    <td>{{ reminder[3] }}</td>
+                                    <td>{{ reminder[4] }}</td>
+                                    <td>
+                                        <span class="status-pill {{ 'status-paid' if reminder[5] == 1 else 'status-unpaid' }}">
+                                            {{ "Paid" if reminder[5] == 1 else "Unpaid" }}
+                                        </span>
+                                    </td>
+                                    <td class="action-cell">
+                                        {% if reminder[5] == 0 %}
+                                            <form method="post"
+                                                  action="{{ url_for('mark_bill_reminder_paid', reminder_id=reminder[0]) }}">
+                                                <button type="submit">Mark as paid</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">No bill reminders have been saved yet.</p>
+            {% endif %}
+        </section>
+    </main>
+<script>
+const root=document.documentElement,btn=document.getElementById('theme');
+function setTheme(t){root.dataset.theme=t;btn.textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('theme',t)}catch(e){}}
+let saved;try{saved=localStorage.getItem('theme')}catch(e){}
+setTheme(saved||'light');
+btn.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+const links=document.querySelectorAll('.side-nav a');
+links.forEach(l=>l.onclick=()=>{links.forEach(x=>x.classList.remove('active'));l.classList.add('active')});
+</script>
+</body>
+</html>
